@@ -1,0 +1,48 @@
+# Night 2 final spectroscopy validation
+
+The raw and delivered FITS agree on 2026-10-17 and 300 s for both science spectra. The 30 s Ar–Ne reference was acquired the same night. The detector is binned 1 × 1, the gain is 1.0056 electrons/ADU, the adopted read noise is 8.5 electrons, and dispersion runs along FITS axis 1. Native science wavelength increases along the zero-based detector column and is expressed in air Å. The IRAF wavelength database uses one-based coordinates internally. The Stage 15 checks read the native products without resampling.
+
+## Execution, trace, and wavelength
+
+- **PASS — software execution.** Original logs and local FITS/database files show IRAF 2.17.1 executed apall, autoidentify, reidentify, hedit, and dispcor with linearization disabled. PyRAF 2.2.4 used imgets to verify both REFSPEC1 assignments. The first extraction attempt failed to load CFITSIO. The preserved retry log shows successful source and lamp extractions after resolving the dependency. The extractions did not use standard, sensfunc or calibrate. GD71 relative response was derived in Python. Scripted pEW analysis served the quantitative role of splot.
+- **PASS — independent implementations.** Specreduce 1.9.0 executed FitTrace, two-sided Background, BoxcarExtract, WavelengthCalibration1D and interpolated-profile HorneExtract. IRAF used ±12-pixel extraction limits with background offsets −120 to −80 and +80 to +120 pixels. Specreduce used a 37-pixel fractional boxcar and 41-pixel sky strips centered at ±100 pixels. On common usable columns the trace RMS differences from the delivered extraction are 0.11–0.35 pixels. The methods operate on the same detector-corrected exposure and lamp and share seed line identifications and calibration assumptions.
+- **PASS — dispersion interpolation.** The 30 s raw lamp has one sample above 65000 ADU, outside the extracted source and sky regions. Recomputed IRAF fit/holdout RMS values are 0.080/0.524 Å for G191-B2B and 0.077/0.506 Å for YZ CMi. Specreduce gives 0.277/0.244 and 0.274/0.292 Å. Five source-aperture references per spectrum and method were withheld. These values characterize internal lamp-model residuals.
+- **PASS — one zero-point correction per product.** The delivered polynomial and one recorded sky shift reconstruct the delivered 1D wavelengths. IRAF scratch dispcor FITS retain lamp wavelengths. The analysis CSV air wavelengths subtract the mean of the two 5577 Å offsets exactly once. Specreduce temporarily used the delivered shift to locate the sky feature, then obtained the total measured shift by adding the search registration back to its residual and subtracting that total from the unshifted source lamp solution. The reconstructed polynomial and one shift match its exported wavelengths.
+- **PARTIAL — absolute wavelength checks.** Two-sided 5577 Å confirms an instrumental zero point under the adopted sky model. Weak additional lines prevent a strong absolute-wavelength verification across the full band. Specreduce accepted a single additional 6300 Å YZ CMi sky-strip candidate. Shared-pixel science wavelength RMS differences against the delivered coordinate are 0.21–0.30 Å. These values describe relative method agreement and do not bound a stellar radial velocity.
+
+## G191-B2B
+
+Recomputed the GD71-only continuum response from the three delivered GD71 count spectra and the local CALSPEC files, verified the file hashes, and repeated the 80 Å band exclusions and normalization. The **10.303%** median absolute shape residual over **27 bands** reproduces Stage 04. The broadening used for the profile comparison is a Gaussian σ = 3.5 Å, about 8.24 Å FWHM, selected as a descriptive proxy. The continuum-band residual statistic uses the original unbroadened reference. CALSPEC interpolation converts the optical air coordinate to vacuum for reference lookup.
+
+| Fixed window | Stage 15 observed pEW | CALSPEC on the same accepted bins | Coverage and limitations |
+|---|---:|---:|---|
+| H-alpha, ±35 Å | −5.058 ± 0.238 Å | −3.740 Å | 94.65% valid coverage, zero missing core columns |
+| H-beta, ±35 Å | −4.586 ± 0.119 Å | −4.819 Å | **PARTIAL**, 91.20% coverage and one missing core column |
+
+Reported errors are formal 16th–84th percentile half-widths from 5000 noise draws with a fixed clipped-continuum mask. The independent H-alpha formal error is 0.019 Å above the earlier 1000-draw estimate. Both omit response covariance and profile systematics. The Stage 05 coverage rule allowed the historical H-beta result. Stage 15 preserves it and marks its uncertainty as conditional on the valid-pixel integration. Re-evaluation with the same relative response and full-coverage Specreduce Horne gives **−5.338 ± 0.119 Å** in H-beta. The corresponding CALSPEC comparison on those bins is −5.292 Å. Differences across methods encode coverage and extraction choices.
+
+The H-alpha observed-minus-reference difference is −1.318 Å at the baseline settings and −1.46 to −1.12 Å across tested sidebands, linear or quadratic continuum, ±1 Å offset, ±30–40 Å line limits, extraction methods and 0–6 Å model σ. Those tests preserve the difference. They do not isolate its physical origin because the adopted instrumental broadening is approximate and the response and continuum are empirical. This is a finite-window relative line-shape comparison.
+
+## YZ CMi
+
+- **PASS — H-alpha and H-beta emission.** The Stage 06 profile was reapplied to the calibrated 2D frames and the primary results reproduce **+7.354 ± 0.211 Å** and **+8.930 ± 0.405 Å**. The ±14 Å integrals have full wavelength-window coverage. Tested window ranges were **6.35–9.40 Å** and **7.88–9.12 Å**. Specreduce Horne independently measured **+7.462 Å** and **+8.936 Å** on its native air coordinate, also with full window coverage.
+- **PASS — H-alpha defects.** Four flagged spatial pixels within the Stage 06 H-alpha extraction correspond to four affected wavelength columns. Their original raw counts are 2860–3216 ADU and the corrected DQ value is 3, carrying both detector and flat-mask bits. None carries the saturation bit. The profile estimators use other spatial pixels in each affected column. Strict IRAF rejects those columns in its aperture and covers **86.6%** of the H-alpha window with two missing core columns. Its +6.076 Å sum is **PARTIAL**.
+- **PASS within the tested patterns — mask recovery.** Replaying the actual masks on eligible complete columns reproduces the Stage 06 test counts and p90 fractional deviations, with a maximum of **1.62%** for the primary exposure. The original Horne replay shows **104 control columns per pattern** and **1.71%** worst p90 for its two H-alpha patterns. The Horne replay table and original execution log are included. These tests compare masked with complete profile estimates in nearby controls. They do not supply independent ground truth for the latent line profile.
+- **PARTIAL — temporal changes.** The 60, 90, and 300 s frames sample three exposure intervals in sequence, with different integration times. Their H-alpha and H-beta fits show tentative exposure-to-exposure differences under a fixed continuum definition. The sensitivity table compares matched window changes and nominal independent-error differences for each pair. The largest nominal difference is H-alpha from 90 to 300 s, −1.303 ± 0.441 Å with formal independent errors. Alternative paired windows give −1.30 to −1.04 Å. Overall pEW window ranges overlap for each line and calibration, profile and extraction covariances are outside the formal errors. There is insufficient evidence for a flare.
+
+## Matched masks and limits of interpretation
+
+The 32 controlled comparisons use native detector columns, the same delivered air coordinate, count-density Jacobians, the same windows and clipped local pseudo-continua. Common-mask G191 H-beta omits one core sample, and YZ H-alpha omits two. The comparison table labels valid-pixel sums and own-mask results separately. These common-mask sums are incomplete integrals. The corresponding figures display gaps directly. Near YZ H-beta, the common-mask IRAF value is about 0.56 Å below the delivered Python boxcar, within the scale of the window and extraction sensitivity. Independent formal errors across methods cannot be added in quadrature as if the methods observed separate photons.
+
+The controlled scientific results support Balmer absorption in G191-B2B and emission in YZ CMi. The spectra and calibration do not establish absolute flux, luminosity, photospheric parameters, accurate radial velocities or a flare. All pEWs use positive emission and negative absorption.
+
+## Reproduce
+
+From the Lulin workspace, run `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python stage15_final_validation/night2/validate_spectra.py` with the existing Python environment. The script reads original and delivered UVEX FITS, Stage 04 and 07 tables, the Stage 06 profile and mask controls, and the Stage 10/11 products. It writes only the Night 2 validation directory. The Monte Carlo seed is 150715. The supplemental G191-B2B Horne comparisons use a separate seed of 150716. The figures use 300-DPI PNG and PDF. Detector heatmaps are raster images embedded in otherwise vector PDF panels.
+
+## References
+
+- [STScI CALSPEC reference database](https://www.stsci.edu/hst/instrumentation/reference-data-for-calibration-and-tools/astronomical-catalogs/calspec)
+- [IRAF apall documentation](https://iraf.readthedocs.io/en/latest/tasks/noao/twodspec/apextract/apall.html)
+- [Astropy Specreduce documentation](https://docs.astropy.org/projects/specreduce/en/latest/)
+- [NIST hydrogen air wavelengths](https://physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2_a.htm)

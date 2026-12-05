@@ -1,0 +1,7 @@
+# Presentation preparation summary
+
+**Night 1.** Gaia confirms RAT J000147. All 70 90 s r′ exposures contributed to the light curve, which spans 129.3 min with a 21.77 min gap. Report the 0.315 mag observed variation, a stable check star at 0.00465 mag scatter, and 0.00047 mag RMS agreement between IRAF and Photutils. The empirical single-sinusoid peak is 85.5 min. The waveform is poorly described by a single sinusoid and alternative fits, short phase coverage and detector drift leave the period unresolved. The 69.6 min fold uses the published period. Injections recover a 69.6 min sinusoid at the actual times under formal noise. More complex stress signals are less reliable.
+
+**Night 2.** Present G191-B2B absorption and YZ CMi emission. The GD71 response gives 10.3% median absolute continuum-shape discrepancy for G191-B2B, and the Hα absorption is deeper than the CALSPEC comparison within the fixed window. Mark the historical G191-B2B Hβ pEW as incomplete. For YZ CMi show the full-window profile pEWs (+7.35 and +8.93 Å for Hα and Hβ) and separate window-sensitivity ranges. The strict IRAF Hα series lacks two core columns. No flare can be established.
+
+Use the arc holdouts to illustrate internal dispersion checks, the 5577 Å line to explain the zero point, and the shared-column comparison to show where method agreement is measurable. State that both spectrum extraction methods and the baseline share inputs.
