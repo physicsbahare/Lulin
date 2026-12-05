@@ -1,0 +1,7 @@
+# Night 1 calibration and astrometry
+
+The 70 science frames use the same SOPHIA 2048BX detector, 1 × 1 binning, 0.92 e⁻/ADU gain and 90 s r′ exposures. Calibration frames and seven science frames report −80 °C. The other 63 science headers lack temperature and setpoint. Their temperature compatibility is inferred from the instrument configuration and interleaved frames that report temperature.
+
+Subtract the median 90 s raw dark from science and the median 5 s raw dark from each flat. Each raw dark carries its own bias. A separate master bias of ten frames is a diagnostic. The median 90 s dark above bias is 9.5 ADU. Normalize each compatible r′ flat by its dark-subtracted median and median-combine the five. Mask hot pixels, unusable flat pixels, and saturated science pixels at or above 65000 ADU. The 19 permanent bad pixels include 11 hot pixels.
+
+The original frames lack a usable WCS. Local astrometry.net attempts with 2MASS indices returned no match. A local Gaia DR3 triangle match found 92 bright matches. Detectors used during the initial pattern match were excluded from the reserved set. The degree-2 SIP solution used 434 stars and achieved 0.35 arcsec median and 0.63 arcsec 90th-percentile residual on 144 reserved stars. The target lies 0.38 arcsec from its published position. The detected nearest neighbor is 13.23 pixels away, compared with a maximum tested aperture radius under 7.5 pixels. Sigma-clipped annuli and the aperture sensitivity test address local contamination.
